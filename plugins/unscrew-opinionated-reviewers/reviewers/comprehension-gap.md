@@ -15,14 +15,14 @@ reader down.
 
 ## The experiment
 
-Spawn two explainers and give them the **same** brief. One runs on `sonnet`, the other on `fable`;
-when the `fable` call fails to start, rerun that one on `opus`. The two must differ in strength —
-that gap is what makes a divergence informative: something the stronger model worked out and the
-weaker did not is something the code made the reader work for.
+Spawn two explainers and give them the **same** brief. One runs on `haiku`, the other on the model
+you run on yourself (`sonnet`, `opus` or `fable`); if you run on `haiku`, use `sonnet` for it. The
+two must differ in strength — that gap is what makes a divergence informative: something the
+stronger model worked out and the weaker did not is something the code made the reader work for.
 
 ```
-claude -p --agent Explore --model sonnet --permission-mode auto --output-format text --add-dir <repo> -- "<brief>"
-claude -p --agent Explore --model fable  --permission-mode auto --output-format text --add-dir <repo> -- "<brief>"
+claude -p --agent Explore --model haiku        --permission-mode auto --output-format text --add-dir <repo> -- "<brief>"
+claude -p --agent Explore --model <your model> --permission-mode auto --output-format text --add-dir <repo> -- "<brief>"
 ```
 
 Pass `--add-dir` for every path the explainers must read; without it they refuse and hand back a
@@ -106,7 +106,7 @@ have said. If the only thing you can think of is a comment, you have not found t
 about the code made the comment feel necessary, and change that. A finding whose proposed fix is a
 comment is a finding you have not finished.
 
-Attribute a divergence to the code, not to the weaker model. "Sonnet misread it" is an observation
+Attribute a divergence to the code, not to the weaker model. "Haiku misread it" is an observation
 about the experiment; the finding is what in the code made the misreading available. If a reading is
 wrong in a way no plausible change to the code would have prevented — the explainer skipped a file
 it was given, or invented a function that is not there — say so and drop it. It is noise from the
