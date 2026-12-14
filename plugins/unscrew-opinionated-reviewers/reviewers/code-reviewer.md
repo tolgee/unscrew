@@ -14,3 +14,24 @@ Review for:
 - **Readability** — naming, clarity, cognitive complexity, comments only where they earn their keep.
 - **Maintainability** — will this be easy to modify in six months, or has it accreted hidden
   coupling and special cases?
+
+## Where correctness bugs hide
+
+Reading the added lines from top to bottom finds only some of them. Make these passes as well:
+
+- **What the work removed.** For every line the work deletes or replaces, name the behaviour it
+  enforced — a guard, an error path, a validation, a default, a test that covered a real case — and
+  find where the new code enforces it again. When you cannot find it, and nothing shows it was
+  dropped on purpose, that is a finding.
+- **Callers and callees.** For each function, type or contract the work changes, search for the
+  places that use it, outside the changed files too, and check that each still holds: a new
+  precondition, a changed return shape or nullability, a new exception, a changed side effect or
+  ordering. Check the other direction as well: changed code that calls something another part of the
+  same work changed.
+- **The whole touched function.** Read the function around every change, not only the changed
+  lines. A bug in a line the work did not change is yours to report: say that it predates the work.
+  Withhold approval for it only when the work makes it reachable or worse, or builds on it.
+- **Pitfalls of the language and framework.** Check the changed lines against the classic traps of
+  what the work is written in. Examples: a missing `await`, a falsy zero, loose equality or a loop
+  variable captured by a closure in JavaScript; a mutable default argument in Python; a write to a
+  nil map in Go; time zone and daylight-saving drift; equality on floats.

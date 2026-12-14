@@ -53,6 +53,7 @@ stay simple, so its reviewers do not ask for hardening against cases nobody has 
 | `prose-matches-source`         | Every claim that docs, READMEs, docstrings and comments make about the code                                | `code`, `docs`      |
 | `reads-as-a-story`             | Whether each function reads as its own story: a name stating the act, one job, lines followable in place   | `code`              |
 | `reinvented-wheel`             | Code a standard library or trusted dependency already provides                                             | `code`, `plan`      |
+| `security-reviewer`            | What an attacker can reach through the work: missing access checks, injection, leaks, weakened protections | `hardening`         |
 | `test-advocate`                | Test coverage and test quality                                                                             | `code`, `plan`      |
 
 A reviewer with no category runs only when a kind lists it or you ask for it by name, for example
