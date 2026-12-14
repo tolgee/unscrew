@@ -40,7 +40,7 @@ function launchSpec() {
       callerAgent: { type: 'nonEmptyString', pattern: SAFE_CALLER_AGENT },
       discovery: discoverySpec(),
       resume: { type: 'object', shape: RESUME_SHAPE },
-      model: { enum: Models.choices() },
+      model: { type: 'nonEmptyString' },
       approvalGuidance: { type: 'nonEmptyString' },
       instructions: { type: 'nonEmptyString' },
       batching: { type: 'int', range: [1, MAX_BATCHING] },

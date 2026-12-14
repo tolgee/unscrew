@@ -97,9 +97,10 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/this/reference/make-workflow.py launch \
   as `<that directory>/unscrew`, or when the generator reports that it could not find the
   scratchpad. It has to be inside the working directory or a directory the session has added: the
   Workflow tool refuses a wrapper anywhere else.
-- `--model` — the reviewer model **ceiling** (`sonnet`, `opus`, or `fable`); each reviewer is capped
-  to it. **Set this to your own running model tier**, or to whatever the user asked for. **If
-  unsure, omit it** (defaults to `opus`).
+- `--model` — the reviewer model **ceiling** (`haiku`, `sonnet`, `opus`, or `fable`); each reviewer
+  is capped to it. **Set this to your own running model tier**, or to whatever the user asked for.
+  **If unsure, omit it** (defaults to `opus`). Any other model name is not a ceiling: every agent
+  the workflow starts runs on that model, whatever its own `model:` says.
 - `--caller-agent` — the agent every round ping is addressed to: exactly what you would pass as
   `SendMessage`'s `to` **to message yourself**. If you are the session's top-level agent that is
   `main`.

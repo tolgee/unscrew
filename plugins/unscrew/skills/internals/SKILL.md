@@ -103,10 +103,11 @@ user saying so** — if a change seems to require it, say so and ask rather than
 - **The workflow script is self-contained.** The runtime injects `args`, `agent`, `parallel`,
   `pipeline`, `phase`, `log` and nothing else: no imports, no filesystem, no environment, and
   `Date.now()` / `Math.random()` / `new Date()` throw.
-- **A reviewer's model tier is sonnet or higher — `MODEL_RANK` (models.js) is the whole vocabulary
-  (`sonnet` / `opus` / `fable`) and deliberately omits `haiku`.** Haiku is barely up to reading and
-  summarising, let alone judging. `haiku` stays reserved for the `claude -p` researcher a reviewer
-  may delegate to. `model: haiku` is not in the vocabulary and refuses.
+- **`MODEL_RANK` (models.js) is the whole vocabulary of a reviewer's `model:` (`haiku` / `sonnet` /
+  `opus` / `fable`); any other value refuses.** `--model` is not held to it: a name off the list
+  replaces the model of every agent the workflow starts (`Models.pinned`), the relay and the judge
+  included. The `claude -p` researcher a reviewer may delegate to is not one of those and keeps
+  `haiku`.
 - **A reviewer's own applicability call is trusted.** Whatever it returns is honoured as-is — a
   `not-applicable` verdict is counted clean/approved.
 - **An agent's schema exposes EXACTLY the fields we want back — never a superset gated by prose.**

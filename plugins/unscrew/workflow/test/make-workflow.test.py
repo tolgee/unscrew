@@ -948,11 +948,11 @@ def an_empty_body_masks():
 
 
 def an_unknown_model_or_a_non_list_categories_refuses():
-    for body, field in (("---\nmodel: haiku\n---\n# X\n", "model"), ("---\ncategories: a\n---\n# X\n", "categories")):
+    for body, field in (("---\nmodel: gpt\n---\n# X\n", "model"), ("---\ncategories: a\n---\n# X\n", "categories")):
         message, path = refusal_of(body)
         assert path in message and field in message, message
-    message, _ = refusal_of("---\nmodel: haiku\n---\n# X\n")
-    assert all(model in message for model in ("sonnet", "opus", "fable")), message
+    message, _ = refusal_of("---\nmodel: gpt\n---\n# X\n")
+    assert all(model in message for model in ("haiku", "sonnet", "opus", "fable")), message
 
 
 def a_spec_slug_drops_reviewable_only_under_rules():

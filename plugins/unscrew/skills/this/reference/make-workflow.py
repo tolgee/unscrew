@@ -347,7 +347,7 @@ def read_specs(root):
 
 
 # The workflow's MODEL_RANK; model-tiers.test.mjs holds the two in step.
-MODELS = ("sonnet", "opus", "fable")
+MODELS = ("haiku", "sonnet", "opus", "fable")
 
 
 def read_spec_metadata(path):

@@ -7,7 +7,7 @@ function callRelay(run, replyFile, ackFile, message, { isFirstPing, attempt }) {
     schema: RELAY_SCHEMA,
     phase: 'Wait for fixes',
     label: `r${run.round} handshake${attempt ? `-again${attempt}` : ''}`,
-    model: 'sonnet',
+    model: Models.pinned('sonnet', run.config.ceiling),
     agentType: 'general-purpose',
   })
 }

@@ -68,8 +68,8 @@ categories: [code, plan]
 ```
 
 - `description` — one line for the caller choosing reviewers.
-- `model` — `sonnet`, `opus` (the default) or `fable`, capped by the launch's `--model`. Any other
-  value refuses.
+- `model` — `haiku`, `sonnet`, `opus` (the default) or `fable`, capped by the launch's `--model`,
+  and ignored when `--model` names a model off that list. Any other value refuses.
 - `categories` — an inline list of names. A category carries no prose: it is only a name a kind,
   `--include` or `--ignore` can select by.
 

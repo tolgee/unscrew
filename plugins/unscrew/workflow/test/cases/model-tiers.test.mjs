@@ -1,7 +1,7 @@
 import { allOf, ok, suite } from '../harness/assert.mjs'
 import { REVIEWER_PLUGINS, inGenerator, scanRoots } from '../harness/make-workflow.mjs'
 import { loadDeclaration, runCompiledScript } from '../harness/run-workflow.mjs'
-import { LAUNCH, clean, stubGlobals } from '../harness/stubs.mjs'
+import { LAUNCH, WAITING, blocks, clean, defending, stubGlobals } from '../harness/stubs.mjs'
 
 export const name = 'model tiers'
 
@@ -25,6 +25,47 @@ export default suite({
     const roots = scanRoots(REVIEWER_PLUGINS)
     ok(modelOf(roots, 'code-reviewer') === 'fable', `code-reviewer: ${modelOf(roots, 'code-reviewer')}`)
     ok(modelOf(roots, 'boy-scout') === 'opus', `boy-scout: ${modelOf(roots, 'boy-scout')}`)
+  },
+  'a reviewer can run at haiku, and a haiku ceiling caps the others to it': async () => {
+    const tiers = { agents: [] }
+    await runCompiledScript(
+      stubGlobals({
+        args: { ...LAUNCH, model: 'haiku' },
+        reviewersSay: { default: { A: clean, B: clean } },
+        probe: tiers,
+        discovery: { project: { specs: [{ slug: 'A', model: 'haiku' }, 'B'] } },
+      })
+    )
+    const reviewModels = tiers.agents.filter((a) => a.phase === 'Review').map((a) => a.model)
+    ok(reviewModels.length === 2 && allOf(reviewModels, (m) => m === 'haiku'), `review models: ${reviewModels}`)
+  },
+  'a ceiling off the list overrides the model of every agent the workflow starts': async () => {
+    const run = { agents: [] }
+    await runCompiledScript(
+      stubGlobals({
+        args: { ...LAUNCH, model: 'some-other-model' },
+        reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
+        replies: [WAITING, defending({ A: 'M' })],
+        probe: run,
+        discovery: {
+          project: {
+            specs: [
+              { slug: 'A', model: 'sonnet' },
+              { slug: 'B', model: 'fable' },
+            ],
+          },
+        },
+      })
+    )
+    const phases = new Set(run.agents.map((a) => a.phase))
+    ok(
+      ['Review', 'Check defenses', 'Wait for fixes'].every((p) => phases.has(p)),
+      `phases run: ${[...phases]}`
+    )
+    ok(
+      allOf(run.agents, (a) => a.model === 'some-other-model'),
+      `models: ${run.agents.map((a) => `${a.phase}=${a.model}`)}`
+    )
   },
   'the generator accepts exactly the models MODEL_RANK ranks': async () => {
     const generator = JSON.parse(inGenerator('print(json.dumps(list(gen["MODELS"])))'))

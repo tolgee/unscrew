@@ -188,7 +188,7 @@ function launchSpec() {
       callerAgent: { type: 'nonEmptyString', pattern: SAFE_CALLER_AGENT },
       discovery: discoverySpec(),
       resume: { type: 'object', shape: RESUME_SHAPE },
-      model: { enum: Models.choices() },
+      model: { type: 'nonEmptyString' },
       approvalGuidance: { type: 'nonEmptyString' },
       instructions: { type: 'nonEmptyString' },
       batching: { type: 'int', range: [1, MAX_BATCHING] },
@@ -965,7 +965,7 @@ function callRelay(run, replyFile, ackFile, message, { isFirstPing, attempt }) {
     schema: RELAY_SCHEMA,
     phase: 'Wait for fixes',
     label: `r${run.round} handshake${attempt ? `-again${attempt}` : ''}`,
-    model: 'sonnet',
+    model: Models.pinned('sonnet', run.config.ceiling),
     agentType: 'general-purpose',
   })
 }
@@ -1557,7 +1557,7 @@ function rulingsFrom(decisions) {
 
 // ---- review/models.js ---------------------------------------------------------------------------------------
 
-const MODEL_RANK = { sonnet: 1, opus: 2, fable: 3 }
+const MODEL_RANK = { haiku: 1, sonnet: 2, opus: 3, fable: 4 }
 
 const RANK_MODEL = Object.fromEntries(Object.entries(MODEL_RANK).map(([m, r]) => [r, m]))
 
@@ -1568,7 +1568,12 @@ const Models = {
     return Object.keys(MODEL_RANK)
   },
 
+  pinned(model, ceiling) {
+    return Object.hasOwn(MODEL_RANK, ceiling) ? model : ceiling
+  },
+
   underCeiling(reviewerModel, ceiling) {
+    if (!Object.hasOwn(MODEL_RANK, ceiling)) return ceiling
     const targetRank = MODEL_RANK[reviewerModel]
     const ceilingRank = MODEL_RANK[ceiling]
     return RANK_MODEL[Math.min(targetRank, ceilingRank)]
