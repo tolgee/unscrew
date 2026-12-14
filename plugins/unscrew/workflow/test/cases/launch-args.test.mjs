@@ -7,12 +7,16 @@ export default suite({
   'a dial set to nothing is refused rather than read as unset': () =>
     // The generator omits a dial it was passed nothing for, so a blank one reaching the workflow means a
     // hand-edited wrapper — and "" is not a model, a review kind or approval guidance.
-    launchIsRefused({ model: '' }, /`model` must be a non-empty string/),
+    launchIsRefused({ model: '' }, /`model` must be one of.*got a blank string/),
 
-  'a listed tier in the wrong case or with spaces is refused rather than run as a model of its own': () => {
-    launchIsRefused({ model: 'Opus' }, /`model` "Opus" looks like the tier "opus"/)
-    launchIsRefused({ model: ' sonnet' }, /`model` " sonnet" looks like the tier "sonnet"/)
-  },
+  'a blank modelOverride is refused rather than read as unset': () =>
+    launchIsRefused({ modelOverride: ' ' }, /`modelOverride` must be a non-empty string/),
+
+  'a bad model ceiling is rejected, not silently downgraded': () =>
+    launchIsRefused({ model: 'sonnett' }, /`model` must be one of "haiku", "sonnet", "opus", "fable", got a string/),
+
+  'a model ceiling in the wrong case is rejected rather than quietly accepted': () =>
+    launchIsRefused({ model: 'Opus' }, /`model` must be one of "haiku", "sonnet", "opus", "fable"/),
 
   'an unknown launch arg is rejected': () =>
     launchIsRefused({ newDefenses: [] }, /unknown field\(s\) `newDefenses` in the launch args/),

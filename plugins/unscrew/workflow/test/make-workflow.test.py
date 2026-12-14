@@ -101,6 +101,7 @@ SIDECAR = {
     "target": "the target",
     "kind": "changes",
     "model": "opus",
+    "modelOverride": "some-model",
     "approvalGuidance": NASTY,
     "instructions": "read it as tooling",
     "batching": 2,
@@ -289,6 +290,7 @@ def a_resume_carries_the_goal_and_every_dial_from_the_dead_runs_sidecar():
         args, _ = emitted_args(out)
         assert args["goal"] == "the goal", args
         assert args["kind"] == "changes" and args["model"] == "opus", args
+        assert args["modelOverride"] == "some-model", args
         assert args["batching"] == 2 and args["confirmingRounds"] == 3, args
         assert args["approvalGuidance"] == NASTY and args["instructions"] == "read it as tooling", args
 
@@ -562,6 +564,8 @@ def dials_the_caller_passed_are_carried_into_the_args():
             extra=[
                 "--model",
                 "sonnet",
+                "--model-override",
+                "some-model",
                 "--confirming-rounds",
                 "3",
                 "--batching",
@@ -575,6 +579,7 @@ def dials_the_caller_passed_are_carried_into_the_args():
         assert p.returncode == 0, p.stderr
         args = emitted_args(out)[0]
         assert args["model"] == "sonnet" and args["confirmingRounds"] == 3 and args["batching"] == 2, args
+        assert args["modelOverride"] == "some-model", args
         assert args["approvalGuidance"] == "only block on breakage", args
         assert args["instructions"] == "read it as tooling", args
 

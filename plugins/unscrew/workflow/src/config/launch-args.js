@@ -40,7 +40,8 @@ function launchSpec() {
       callerAgent: { type: 'nonEmptyString', pattern: SAFE_CALLER_AGENT },
       discovery: discoverySpec(),
       resume: { type: 'object', shape: RESUME_SHAPE },
-      model: { type: 'nonEmptyString', check: modelProblem },
+      model: { enum: Models.choices() },
+      modelOverride: { type: 'nonEmptyString' },
       approvalGuidance: { type: 'nonEmptyString' },
       instructions: { type: 'nonEmptyString' },
       batching: { type: 'int', range: [1, MAX_BATCHING] },
@@ -79,8 +80,8 @@ function parseConfig(rawArgs) {
     roster: resolved.items,
     instructions: (parsedArgs.instructions || '').trim() || resolved.spec.instructions,
     discovery: resolved.discovery,
-    ceiling: Models.isTier(parsedArgs.model) ? parsedArgs.model : Models.DEFAULT,
-    modelOverride: parsedArgs.model && !Models.isTier(parsedArgs.model) ? parsedArgs.model : undefined,
+    ceiling: parsedArgs.model || Models.DEFAULT,
+    modelOverride: parsedArgs.modelOverride,
     defensesPath: parsedArgs.defensesPath.replace(/\/+$/, ''),
     resume,
     startRound: resume ? resume.fromRound : 1,
@@ -117,12 +118,6 @@ function asArgsObject(rawArgs) {
 
 function normalizedKind(raw) {
   return raw ? String(raw).toLowerCase().trim() : ''
-}
-
-function modelProblem(raw, ctx) {
-  const tier = raw.trim().toLowerCase()
-  if (raw === tier || !Models.isTier(tier)) return null
-  return `${ctx.path} "${raw}" looks like the tier "${tier}" — tiers are lowercase, with no spaces`
 }
 
 function kindProblem(raw, ctx) {

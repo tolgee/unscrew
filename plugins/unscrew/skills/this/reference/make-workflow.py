@@ -65,6 +65,7 @@ def main():
     launch.add_argument("--include", action="append", default=[], help="comma-separated reviewers or categories to add")
     launch.add_argument("--ignore", action="append", default=[], help="comma-separated reviewers or categories to remove")
     launch.add_argument("--model")
+    launch.add_argument("--model-override")
     launch.add_argument("--approval-guidance")
     launch.add_argument("--instructions")
     launch.add_argument("--confirming-rounds", type=int)
@@ -141,6 +142,7 @@ def do_launch(opts):
         ("ignore", names_in(opts.ignore)),
         ("callerAgent", check_caller_agent(opts.caller_agent)),
         ("model", opts.model),
+        ("modelOverride", opts.model_override),
         ("approvalGuidance", opts.approval_guidance),
         ("instructions", opts.instructions),
         ("confirmingRounds", opts.confirming_rounds),
@@ -538,6 +540,7 @@ DIALS_CARRIED_ACROSS_RUNS = (
     "ignore",
     "callerAgent",
     "model",
+    "modelOverride",
     "approvalGuidance",
     "instructions",
     "batching",

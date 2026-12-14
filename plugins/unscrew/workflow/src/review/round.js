@@ -123,7 +123,7 @@ function repeatedCrashAction(crashedReviewers, modelOverride) {
 
 function modelOverrideHint(modelOverride) {
   if (!modelOverride) return undefined
-  return `Every agent ran on \`--model ${modelOverride}\`, which is not a known tier — check that model name first.`
+  return `Every agent ran on the model override \`${modelOverride}\` — check that model name first.`
 }
 
 function logCrashOnlyRound(run, crashedReviewers) {

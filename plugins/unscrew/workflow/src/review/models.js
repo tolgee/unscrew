@@ -9,10 +9,6 @@ const Models = {
     return Object.keys(MODEL_RANK)
   },
 
-  isTier(name) {
-    return Object.hasOwn(MODEL_RANK, name)
-  },
-
   underCeiling(reviewerModel, ceiling) {
     const targetRank = MODEL_RANK[reviewerModel]
     const ceilingRank = MODEL_RANK[ceiling]

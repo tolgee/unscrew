@@ -26,7 +26,7 @@ Pass the same root flags the run was launched with, taken from the skill that la
 does not read them back from the sidecar, so without them it rescans the default roots. Pass
 `--work-dir` only if the launch did. Without it the new wrapper goes to the scratchpad of the
 session doing the resume, which is the only scratchpad that session can launch from; the dead run's
-files are read from where they are. The dials are NOT accepted here — `--model`,
+files are read from where they are. The dials are NOT accepted here — `--model`, `--model-override`,
 `--approval-guidance`, `--instructions`, `--confirming-rounds`, `--batching`, `--kind`, `--include`
 and `--ignore` are launch-only, and they come back from the sidecar instead.
 

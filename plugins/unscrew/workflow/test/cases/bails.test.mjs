@@ -18,20 +18,20 @@ export default suite({
       })
     )
     ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
-    ok(!/--model/.test(r.action || ''), 'a listed ceiling is not blamed')
+    ok(!/model override/.test(r.action || ''), 'no override, so no model is blamed')
   },
 
-  'with an off-list --model, permanently crashing judges are blamed on that model too': async () => {
+  'with a modelOverride, permanently crashing judges are blamed on that model too': async () => {
     const r = await runCompiledScript(
       stubGlobals({
-        args: { ...LAUNCH, model: 'zz-not-a-model' },
+        args: { ...LAUNCH, modelOverride: 'zz-not-a-model' },
         reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: blocks('M'), B: clean } },
         replies: [WAITING],
         faults: { judgeCrashes: true, callerRepeatsForever: reDefend },
       })
     )
     ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
-    ok(/--model zz-not-a-model/.test(r.action || ''), `action: ${r.action}`)
+    ok(/model override `zz-not-a-model`/.test(r.action || ''), `action: ${r.action}`)
   },
 
   'a defense rejected every round with nothing accepted bails out rather than stalling forever': async () => {
@@ -52,15 +52,15 @@ export default suite({
       ok(r.status === 'failed' && /crashed with no progress/.test(r.reason || ''))
       ok(/broken reviewer spec/.test(r.action || '') && /\bA\b/.test(r.action || ''))
       ok((r.stuck || []).includes('A'), 'and `stuck` names it too, so the caller need not parse the prose to know who')
-      ok(!/--model/.test(r.action || ''), 'a listed ceiling is not blamed')
+      ok(!/model override/.test(r.action || ''), 'no override, so no model is blamed')
     },
 
-  'with an off-list --model, the repeated-crash action names that model as the likely cause': async () => {
+  'with a modelOverride, the repeated-crash action names that model as the likely cause': async () => {
     const r = await runCompiledScript(
-      stubGlobals({ args: { ...LAUNCH, model: 'zz-not-a-model' }, reviewersSay: { default: { A: crash, B: crash } } })
+      stubGlobals({ args: { ...LAUNCH, modelOverride: 'zz-not-a-model' }, reviewersSay: { default: { A: crash, B: crash } } })
     )
     ok(r.status === 'failed' && /crashed with no progress/.test(r.reason || ''))
-    ok(/--model zz-not-a-model/.test(r.action || ''), `action: ${r.action}`)
+    ok(/model override `zz-not-a-model`/.test(r.action || ''), `action: ${r.action}`)
   },
 
   'gate rounds separated by a real review round do not bail, and the interspersed rounds actually reviewed': async () => {

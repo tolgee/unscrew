@@ -42,12 +42,12 @@ export default suite({
     const relayModels = tiers.agents.filter((a) => a.phase === 'Wait for fixes').map((a) => a.model)
     ok(relayModels.length && allOf(relayModels, (m) => m === 'sonnet'), `relay models: ${relayModels}`)
   },
-  'an off-list --model overrides the model of every agent the workflow starts, batched or not': async () => {
+  'a modelOverride replaces the model of every agent the workflow starts, over the ceiling, batched or not': async () => {
     for (const batching of [1, 2]) {
       const run = { agents: [] }
       await runCompiledScript(
         stubGlobals({
-          args: { ...LAUNCH, model: 'some-other-model', batching },
+          args: { ...LAUNCH, model: 'haiku', modelOverride: 'some-other-model', batching },
           reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
           replies: [WAITING, defending({ A: 'M' })],
           probe: run,
