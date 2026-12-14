@@ -100,9 +100,6 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/this/reference/make-workflow.py launch \
 - `--model` — the reviewer model **ceiling** (`haiku`, `sonnet`, `opus`, or `fable`); each reviewer
   is capped to it. **Set this to your own running model tier**, or to whatever the user asked for.
   **If unsure, omit it** (defaults to `opus`).
-- `--model-override` — any model name, not checked. Every agent the workflow starts runs on it,
-  whatever its own `model:` and `--model` say. **Omit it** unless the user asked for a model that is
-  not one of the `--model` tiers.
 - `--caller-agent` — the agent every round ping is addressed to: exactly what you would pass as
   `SendMessage`'s `to` **to message yourself**. If you are the session's top-level agent that is
   `main`.
@@ -121,6 +118,8 @@ Everything else has a default and you pass none of it unless the user asked.
   asked for something else; the defaults suit almost everything. See `reference/rigour-options.md`.
 - `--instructions` — what reviewers are told about this sort of work, in place of the kind's
   `instructions`.
+- `--model-override` — any model name, not checked. Every agent the workflow starts runs on it,
+  whatever its own `model:` and `--model` say. For a model that is not one of the `--model` tiers.
 - `--no-user-root`, `--plugin-root`, `--user-root`, `--script`, `--reply-path`, `--out` — for when
   you are told exactly where something is, or told to leave a root out.
 

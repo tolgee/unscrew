@@ -81,7 +81,7 @@ function parseConfig(rawArgs) {
     instructions: (parsedArgs.instructions || '').trim() || resolved.spec.instructions,
     discovery: resolved.discovery,
     ceiling: parsedArgs.model || Models.DEFAULT,
-    modelOverride: parsedArgs.modelOverride,
+    modelOverride: parsedArgs.modelOverride?.trim(),
     defensesPath: parsedArgs.defensesPath.replace(/\/+$/, ''),
     resume,
     startRound: resume ? resume.fromRound : 1,

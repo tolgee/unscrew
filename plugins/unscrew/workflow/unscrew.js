@@ -229,7 +229,7 @@ function parseConfig(rawArgs) {
     instructions: (parsedArgs.instructions || '').trim() || resolved.spec.instructions,
     discovery: resolved.discovery,
     ceiling: parsedArgs.model || Models.DEFAULT,
-    modelOverride: parsedArgs.modelOverride,
+    modelOverride: parsedArgs.modelOverride?.trim(),
     defensesPath: parsedArgs.defensesPath.replace(/\/+$/, ''),
     resume,
     startRound: resume ? resume.fromRound : 1,
@@ -1448,17 +1448,16 @@ const Groups = {
   forItems(run, items) {
     const { ceiling, modelOverride, batchMode, batching } = run.config
     const modelOf = (item) => modelOverride || Models.underCeiling(item.model, ceiling)
-    if (!items.length) return []
     if (!batchMode) return items.map((item) => ({ model: modelOf(item), items: [item] }))
     const buckets = new Map()
     for (const item of items) {
-      const tier = modelOf(item)
-      if (!buckets.has(tier)) buckets.set(tier, [])
-      buckets.get(tier).push(item)
+      const model = modelOf(item)
+      if (!buckets.has(model)) buckets.set(model, [])
+      buckets.get(model).push(item)
     }
     const groups = []
-    for (const [tier, bucket] of buckets) {
-      for (let i = 0; i < bucket.length; i += batching) groups.push({ model: tier, items: bucket.slice(i, i + batching) })
+    for (const [model, bucket] of buckets) {
+      for (let i = 0; i < bucket.length; i += batching) groups.push({ model, items: bucket.slice(i, i + batching) })
     }
     return groups
   },
@@ -1693,8 +1692,7 @@ async function reportBlockedByDefenses(run, rejected, acceptedCount, crashed) {
       rejected.length
         ? 'defenses were rejected with nothing accepted for too many rounds — no review has run'
         : 'judges crashed with no progress for too many rounds',
-      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])],
-      crashed.length ? modelOverrideHint(run.config.modelOverride) : undefined
+      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])]
     )
   }
 
@@ -1755,13 +1753,11 @@ function repeatedCrashAction(crashedReviewers, modelOverride) {
     `a broken reviewer spec, not a transient failure. Inspect or remove ` +
     `${crashedReviewers.length > 1 ? 'those reviewers' : 'that reviewer'} from the review kind before resuming; ` +
     `a blind resume hits the same wall.` +
-    (modelOverride ? ` ${modelOverrideHint(modelOverride)}` : '')
+    (modelOverride
+      ? ` Every agent ran on the model override \`${modelOverride}\` — if that name is wrong, relaunch with a ` +
+        `corrected \`--model-override\`: a resume carries the same override.`
+      : '')
   )
-}
-
-function modelOverrideHint(modelOverride) {
-  if (!modelOverride) return undefined
-  return `Every agent ran on the model override \`${modelOverride}\` — check that model name first.`
 }
 
 function logCrashOnlyRound(run, crashedReviewers) {

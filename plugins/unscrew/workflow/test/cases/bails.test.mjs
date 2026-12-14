@@ -18,20 +18,6 @@ export default suite({
       })
     )
     ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
-    ok(!/model override/.test(r.action || ''), 'no override, so no model is blamed')
-  },
-
-  'with a modelOverride, permanently crashing judges are blamed on that model too': async () => {
-    const r = await runCompiledScript(
-      stubGlobals({
-        args: { ...LAUNCH, modelOverride: 'zz-not-a-model' },
-        reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: blocks('M'), B: clean } },
-        replies: [WAITING],
-        faults: { judgeCrashes: true, callerRepeatsForever: reDefend },
-      })
-    )
-    ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
-    ok(/model override `zz-not-a-model`/.test(r.action || ''), `action: ${r.action}`)
   },
 
   'a defense rejected every round with nothing accepted bails out rather than stalling forever': async () => {
@@ -61,6 +47,7 @@ export default suite({
     )
     ok(r.status === 'failed' && /crashed with no progress/.test(r.reason || ''))
     ok(/model override `zz-not-a-model`/.test(r.action || ''), `action: ${r.action}`)
+    ok(/relaunch with a corrected `--model-override`/.test(r.action || ''), 'a resume would carry the same override')
   },
 
   'gate rounds separated by a real review round do not bail, and the interspersed rounds actually reviewed': async () => {

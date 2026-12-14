@@ -55,8 +55,7 @@ async function reportBlockedByDefenses(run, rejected, acceptedCount, crashed) {
       rejected.length
         ? 'defenses were rejected with nothing accepted for too many rounds — no review has run'
         : 'judges crashed with no progress for too many rounds',
-      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])],
-      crashed.length ? modelOverrideHint(run.config.modelOverride) : undefined
+      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])]
     )
   }
 
@@ -117,13 +116,11 @@ function repeatedCrashAction(crashedReviewers, modelOverride) {
     `a broken reviewer spec, not a transient failure. Inspect or remove ` +
     `${crashedReviewers.length > 1 ? 'those reviewers' : 'that reviewer'} from the review kind before resuming; ` +
     `a blind resume hits the same wall.` +
-    (modelOverride ? ` ${modelOverrideHint(modelOverride)}` : '')
+    (modelOverride
+      ? ` Every agent ran on the model override \`${modelOverride}\` — if that name is wrong, relaunch with a ` +
+        `corrected \`--model-override\`: a resume carries the same override.`
+      : '')
   )
-}
-
-function modelOverrideHint(modelOverride) {
-  if (!modelOverride) return undefined
-  return `Every agent ran on the model override \`${modelOverride}\` — check that model name first.`
 }
 
 function logCrashOnlyRound(run, crashedReviewers) {

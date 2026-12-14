@@ -44,13 +44,13 @@ export default suite({
   },
   'a modelOverride replaces the model of every agent the workflow starts, over the ceiling, batched or not': async () => {
     for (const batching of [1, 2]) {
-      const run = { agents: [] }
+      const startedAgents = { agents: [] }
       await runCompiledScript(
         stubGlobals({
           args: { ...LAUNCH, model: 'haiku', modelOverride: 'some-other-model', batching },
           reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
           replies: [WAITING, defending({ A: 'M' })],
-          probe: run,
+          probe: startedAgents,
           discovery: {
             project: {
               specs: [
@@ -61,16 +61,30 @@ export default suite({
           },
         })
       )
-      const phases = new Set(run.agents.map((a) => a.phase))
+      const phases = new Set(startedAgents.agents.map((a) => a.phase))
       ok(
         ['Review', 'Check defenses', 'Wait for fixes'].every((p) => phases.has(p)),
         `phases run: ${[...phases]}`
       )
       ok(
-        allOf(run.agents, (a) => a.model === 'some-other-model'),
-        `models: ${run.agents.map((a) => `${a.phase}=${a.model}`)}`
+        allOf(startedAgents.agents, (a) => a.model === 'some-other-model'),
+        `models: ${startedAgents.agents.map((a) => `${a.phase}=${a.model}`)}`
       )
     }
+  },
+  'a modelOverride reaches the agents without the spaces around it': async () => {
+    const startedAgents = { agents: [] }
+    await runCompiledScript(
+      stubGlobals({
+        args: { ...LAUNCH, modelOverride: ' some-other-model ' },
+        reviewersSay: { default: { A: clean, B: clean } },
+        probe: startedAgents,
+      })
+    )
+    ok(
+      startedAgents.agents.length && allOf(startedAgents.agents, (a) => a.model === 'some-other-model'),
+      `models: ${startedAgents.agents.map((a) => JSON.stringify(a.model))}`
+    )
   },
   'the generator accepts exactly the models MODEL_RANK ranks': async () => {
     const generator = JSON.parse(inGenerator('print(json.dumps(list(gen["MODELS"])))'))
