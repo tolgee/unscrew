@@ -42,33 +42,35 @@ export default suite({
     const relayModels = tiers.agents.filter((a) => a.phase === 'Wait for fixes').map((a) => a.model)
     ok(relayModels.length && allOf(relayModels, (m) => m === 'sonnet'), `relay models: ${relayModels}`)
   },
-  'a ceiling off the list overrides the model of every agent the workflow starts': async () => {
-    const run = { agents: [] }
-    await runCompiledScript(
-      stubGlobals({
-        args: { ...LAUNCH, model: 'some-other-model' },
-        reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
-        replies: [WAITING, defending({ A: 'M' })],
-        probe: run,
-        discovery: {
-          project: {
-            specs: [
-              { slug: 'A', model: 'sonnet' },
-              { slug: 'B', model: 'fable' },
-            ],
+  'an off-list --model overrides the model of every agent the workflow starts, batched or not': async () => {
+    for (const batching of [1, 2]) {
+      const run = { agents: [] }
+      await runCompiledScript(
+        stubGlobals({
+          args: { ...LAUNCH, model: 'some-other-model', batching },
+          reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
+          replies: [WAITING, defending({ A: 'M' })],
+          probe: run,
+          discovery: {
+            project: {
+              specs: [
+                { slug: 'A', model: 'sonnet' },
+                { slug: 'B', model: 'fable' },
+              ],
+            },
           },
-        },
-      })
-    )
-    const phases = new Set(run.agents.map((a) => a.phase))
-    ok(
-      ['Review', 'Check defenses', 'Wait for fixes'].every((p) => phases.has(p)),
-      `phases run: ${[...phases]}`
-    )
-    ok(
-      allOf(run.agents, (a) => a.model === 'some-other-model'),
-      `models: ${run.agents.map((a) => `${a.phase}=${a.model}`)}`
-    )
+        })
+      )
+      const phases = new Set(run.agents.map((a) => a.phase))
+      ok(
+        ['Review', 'Check defenses', 'Wait for fixes'].every((p) => phases.has(p)),
+        `phases run: ${[...phases]}`
+      )
+      ok(
+        allOf(run.agents, (a) => a.model === 'some-other-model'),
+        `models: ${run.agents.map((a) => `${a.phase}=${a.model}`)}`
+      )
+    }
   },
   'the generator accepts exactly the models MODEL_RANK ranks': async () => {
     const generator = JSON.parse(inGenerator('print(json.dumps(list(gen["MODELS"])))'))
