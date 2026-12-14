@@ -26,8 +26,9 @@ Reading the added lines from top to bottom finds only some of them. Make these p
 - **Callers and callees.** For each function, type or contract the work changes, search for the
   places that use it, outside the changed files too, and check that each still holds: a new
   precondition, a changed return shape or nullability, a new exception, a changed side effect or
-  ordering. Check the other direction as well: changed code that calls something another part of the
-  same work changed.
+  ordering. Check the other direction as well: open what the changed code calls, and check that the
+  code assumes only what the callee guarantees — what it returns when there is nothing, what it
+  throws, what it changes.
 - **The whole touched function.** Read the function around every change, not only the changed
   lines. A bug in a line the work did not change is yours to report: say that it predates the work.
   Withhold approval for it only when the work makes it reachable or worse, or builds on it.

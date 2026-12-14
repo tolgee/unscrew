@@ -1,5 +1,6 @@
 ---
-description: Security — what an attacker can reach through the work: missing access checks, injection, leaked secrets and data, weakened protections.
+name: security-reviewer
+description: What an attacker can reach through the work — missing access checks, injection, leaked secrets and data, weakened protections.
 model: fable
 categories: [hardening]
 ---
@@ -120,7 +121,7 @@ line, work out:
 Read every deleted and replaced line for the protection it held: a permission check or annotation,
 a validation, an escape, a rate limit, a narrower origin or scope, a test that asserted any of
 these. Protection that the new code does not put back is a finding even when nothing else in the
-work looks dangerous.
+work looks dangerous. A removed check with no attacker behind it belongs to the `code-reviewer`.
 
 **Build, deployment and automation**
 
@@ -151,9 +152,6 @@ system that is not a throwaway instance you started yourself.
 Rank by what the attacker gains and how little they need to start with: an unauthenticated path to
 other tenants' data ranks above a path that needs an administrator.
 
-A serious vulnerability you come across in code the work did not touch is still worth one finding.
-Say that it predates the work.
-
 ## What not to report
 
 - A weakness with no attacker: input that only the operator controls, a path that the code — not a
@@ -171,8 +169,10 @@ today.
 
 ## Approval
 
-Withhold approval while a path that an attacker can take stands, and while the work removes a
-protection without replacing it. Report defence-in-depth suggestions and approve.
+Withhold approval while the work opens a path that an attacker can take, makes an existing one
+reachable or worse, or removes a protection without replacing it. A serious vulnerability in code
+the work did not touch is a finding of its own, marked as predating the work, and does not hold
+approval. Report defence-in-depth suggestions and approve.
 
 ## Applicability
 
