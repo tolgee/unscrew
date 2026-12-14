@@ -27,19 +27,19 @@ export default suite({
     ok(modelOf(roots, 'boy-scout') === 'opus', `boy-scout: ${modelOf(roots, 'boy-scout')}`)
   },
   'a reviewer can run at haiku, a haiku ceiling caps the others to it, and the relay stays on sonnet': async () => {
-    const tiers = { agents: [] }
+    const startedAgents = { agents: [] }
     await runCompiledScript(
       stubGlobals({
         args: { ...LAUNCH, model: 'haiku' },
         reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
         replies: [WAITING, cont],
-        probe: tiers,
+        probe: startedAgents,
         discovery: { project: { specs: [{ slug: 'A', model: 'haiku' }, 'B'] } },
       })
     )
-    const reviewModels = tiers.agents.filter((a) => a.phase === 'Review').map((a) => a.model)
+    const reviewModels = startedAgents.agents.filter((a) => a.phase === 'Review').map((a) => a.model)
     ok(reviewModels.length >= 2 && allOf(reviewModels, (m) => m === 'haiku'), `review models: ${reviewModels}`)
-    const relayModels = tiers.agents.filter((a) => a.phase === 'Wait for fixes').map((a) => a.model)
+    const relayModels = startedAgents.agents.filter((a) => a.phase === 'Wait for fixes').map((a) => a.model)
     ok(relayModels.length && allOf(relayModels, (m) => m === 'sonnet'), `relay models: ${relayModels}`)
   },
   'a modelOverride replaces the model of every agent the workflow starts, over the ceiling, batched or not': async () => {
