@@ -9,6 +9,11 @@ export default suite({
     // hand-edited wrapper — and "" is not a model, a review kind or approval guidance.
     launchIsRefused({ model: '' }, /`model` must be a non-empty string/),
 
+  'a listed tier in the wrong case or with spaces is refused rather than run as a model of its own': () => {
+    launchIsRefused({ model: 'Opus' }, /`model` "Opus" looks like the tier "opus"/)
+    launchIsRefused({ model: ' sonnet' }, /`model` " sonnet" looks like the tier "sonnet"/)
+  },
+
   'an unknown launch arg is rejected': () =>
     launchIsRefused({ newDefenses: [] }, /unknown field\(s\) `newDefenses` in the launch args/),
 

@@ -188,7 +188,7 @@ function launchSpec() {
       callerAgent: { type: 'nonEmptyString', pattern: SAFE_CALLER_AGENT },
       discovery: discoverySpec(),
       resume: { type: 'object', shape: RESUME_SHAPE },
-      model: { type: 'nonEmptyString' },
+      model: { type: 'nonEmptyString', check: modelProblem },
       approvalGuidance: { type: 'nonEmptyString' },
       instructions: { type: 'nonEmptyString' },
       batching: { type: 'int', range: [1, MAX_BATCHING] },
@@ -227,7 +227,8 @@ function parseConfig(rawArgs) {
     roster: resolved.items,
     instructions: (parsedArgs.instructions || '').trim() || resolved.spec.instructions,
     discovery: resolved.discovery,
-    ceiling: parsedArgs.model || Models.DEFAULT,
+    ceiling: Models.isTier(parsedArgs.model) ? parsedArgs.model : Models.DEFAULT,
+    modelOverride: parsedArgs.model && !Models.isTier(parsedArgs.model) ? parsedArgs.model : undefined,
     defensesPath: parsedArgs.defensesPath.replace(/\/+$/, ''),
     resume,
     startRound: resume ? resume.fromRound : 1,
@@ -264,6 +265,12 @@ function asArgsObject(rawArgs) {
 
 function normalizedKind(raw) {
   return raw ? String(raw).toLowerCase().trim() : ''
+}
+
+function modelProblem(raw, ctx) {
+  const tier = raw.trim().toLowerCase()
+  if (raw === tier || !Models.isTier(tier)) return null
+  return `${ctx.path} "${raw}" looks like the tier "${tier}" — tiers are lowercase, with no spaces`
 }
 
 function kindProblem(raw, ctx) {
@@ -965,7 +972,7 @@ function callRelay(run, replyFile, ackFile, message, { isFirstPing, attempt }) {
     schema: RELAY_SCHEMA,
     phase: 'Wait for fixes',
     label: `r${run.round} handshake${attempt ? `-again${attempt}` : ''}`,
-    model: Models.pinned('sonnet', run.config.ceiling),
+    model: run.config.modelOverride || 'sonnet',
     agentType: 'general-purpose',
   })
 }
@@ -1444,12 +1451,13 @@ function settleAllSkipped(run, verdicts) {
 
 const Groups = {
   forItems(run, items) {
-    const { ceiling, batchMode, batching } = run.config
+    const { ceiling, modelOverride, batchMode, batching } = run.config
+    const modelOf = (item) => modelOverride || Models.underCeiling(item.model, ceiling)
     if (!items.length) return []
-    if (!batchMode) return items.map((item) => ({ model: Models.underCeiling(item.model, ceiling), items: [item] }))
+    if (!batchMode) return items.map((item) => ({ model: modelOf(item), items: [item] }))
     const buckets = new Map()
     for (const item of items) {
-      const tier = Models.underCeiling(item.model, ceiling)
+      const tier = modelOf(item)
       if (!buckets.has(tier)) buckets.set(tier, [])
       buckets.get(tier).push(item)
     }
@@ -1568,12 +1576,11 @@ const Models = {
     return Object.keys(MODEL_RANK)
   },
 
-  pinned(model, ceiling) {
-    return Object.hasOwn(MODEL_RANK, ceiling) ? model : ceiling
+  isTier(name) {
+    return Object.hasOwn(MODEL_RANK, name)
   },
 
   underCeiling(reviewerModel, ceiling) {
-    if (!Object.hasOwn(MODEL_RANK, ceiling)) return ceiling
     const targetRank = MODEL_RANK[reviewerModel]
     const ceilingRank = MODEL_RANK[ceiling]
     return RANK_MODEL[Math.min(targetRank, ceilingRank)]
@@ -1668,7 +1675,7 @@ async function runRound(run) {
       run,
       'review agents crashed with no progress for too many rounds',
       crashedReviewers,
-      repeatedCrashAction(crashedReviewers, run.config.ceiling)
+      repeatedCrashAction(crashedReviewers, run.config.modelOverride)
     )
   }
   if (nothingButCrashesLeft) {
@@ -1695,7 +1702,8 @@ async function reportBlockedByDefenses(run, rejected, acceptedCount, crashed) {
       rejected.length
         ? 'defenses were rejected with nothing accepted for too many rounds — no review has run'
         : 'judges crashed with no progress for too many rounds',
-      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])]
+      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])],
+      crashed.length ? modelOverrideHint(run.config.modelOverride) : undefined
     )
   }
 
@@ -1749,17 +1757,20 @@ function restPassLabel(run, runAllReviewers) {
   return run.config.resume ? 'resumed' : 'initial'
 }
 
-function repeatedCrashAction(crashedReviewers, ceiling) {
+function repeatedCrashAction(crashedReviewers, modelOverride) {
   if (!crashedReviewers.length) return undefined
   return (
     `${crashedReviewers.join(', ')} crashed on every attempt for several rounds — a repeated crash is usually ` +
     `a broken reviewer spec, not a transient failure. Inspect or remove ` +
     `${crashedReviewers.length > 1 ? 'those reviewers' : 'that reviewer'} from the review kind before resuming; ` +
     `a blind resume hits the same wall.` +
-    (Models.choices().includes(ceiling)
-      ? ''
-      : ` Every agent ran on \`--model ${ceiling}\`, which is not a known tier — check that model name first.`)
+    (modelOverride ? ` ${modelOverrideHint(modelOverride)}` : '')
   )
+}
+
+function modelOverrideHint(modelOverride) {
+  if (!modelOverride) return undefined
+  return `Every agent ran on \`--model ${modelOverride}\`, which is not a known tier — check that model name first.`
 }
 
 function logCrashOnlyRound(run, crashedReviewers) {

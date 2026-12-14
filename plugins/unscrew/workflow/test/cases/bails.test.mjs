@@ -18,6 +18,20 @@ export default suite({
       })
     )
     ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
+    ok(!/--model/.test(r.action || ''), 'a listed ceiling is not blamed')
+  },
+
+  'with an off-list --model, permanently crashing judges are blamed on that model too': async () => {
+    const r = await runCompiledScript(
+      stubGlobals({
+        args: { ...LAUNCH, model: 'zz-not-a-model' },
+        reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: blocks('M'), B: clean } },
+        replies: [WAITING],
+        faults: { judgeCrashes: true, callerRepeatsForever: reDefend },
+      })
+    )
+    ok(r.status === 'failed' && /judges crashed with no progress/.test(r.reason || ''))
+    ok(/--model zz-not-a-model/.test(r.action || ''), `action: ${r.action}`)
   },
 
   'a defense rejected every round with nothing accepted bails out rather than stalling forever': async () => {

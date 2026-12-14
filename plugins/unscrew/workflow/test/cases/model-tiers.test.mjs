@@ -1,7 +1,7 @@
 import { allOf, ok, suite } from '../harness/assert.mjs'
 import { REVIEWER_PLUGINS, inGenerator, scanRoots } from '../harness/make-workflow.mjs'
 import { loadDeclaration, runCompiledScript } from '../harness/run-workflow.mjs'
-import { LAUNCH, WAITING, blocks, clean, defending, stubGlobals } from '../harness/stubs.mjs'
+import { LAUNCH, WAITING, blocks, clean, cont, defending, stubGlobals } from '../harness/stubs.mjs'
 
 export const name = 'model tiers'
 
@@ -26,18 +26,21 @@ export default suite({
     ok(modelOf(roots, 'code-reviewer') === 'fable', `code-reviewer: ${modelOf(roots, 'code-reviewer')}`)
     ok(modelOf(roots, 'boy-scout') === 'opus', `boy-scout: ${modelOf(roots, 'boy-scout')}`)
   },
-  'a reviewer can run at haiku, and a haiku ceiling caps the others to it': async () => {
+  'a reviewer can run at haiku, a haiku ceiling caps the others to it, and the relay stays on sonnet': async () => {
     const tiers = { agents: [] }
     await runCompiledScript(
       stubGlobals({
         args: { ...LAUNCH, model: 'haiku' },
-        reviewersSay: { default: { A: clean, B: clean } },
+        reviewersSay: { 1: { A: blocks('M'), B: clean }, default: { A: clean, B: clean } },
+        replies: [WAITING, cont],
         probe: tiers,
         discovery: { project: { specs: [{ slug: 'A', model: 'haiku' }, 'B'] } },
       })
     )
     const reviewModels = tiers.agents.filter((a) => a.phase === 'Review').map((a) => a.model)
-    ok(reviewModels.length === 2 && allOf(reviewModels, (m) => m === 'haiku'), `review models: ${reviewModels}`)
+    ok(reviewModels.length >= 2 && allOf(reviewModels, (m) => m === 'haiku'), `review models: ${reviewModels}`)
+    const relayModels = tiers.agents.filter((a) => a.phase === 'Wait for fixes').map((a) => a.model)
+    ok(relayModels.length && allOf(relayModels, (m) => m === 'sonnet'), `relay models: ${relayModels}`)
   },
   'a ceiling off the list overrides the model of every agent the workflow starts': async () => {
     const run = { agents: [] }

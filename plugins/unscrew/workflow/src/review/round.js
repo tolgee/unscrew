@@ -28,7 +28,7 @@ async function runRound(run) {
       run,
       'review agents crashed with no progress for too many rounds',
       crashedReviewers,
-      repeatedCrashAction(crashedReviewers, run.config.ceiling)
+      repeatedCrashAction(crashedReviewers, run.config.modelOverride)
     )
   }
   if (nothingButCrashesLeft) {
@@ -55,7 +55,8 @@ async function reportBlockedByDefenses(run, rejected, acceptedCount, crashed) {
       rejected.length
         ? 'defenses were rejected with nothing accepted for too many rounds — no review has run'
         : 'judges crashed with no progress for too many rounds',
-      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])]
+      [...new Set([...crashed.map((c) => c.reviewer), ...rejected.map((d) => d.reviewer)])],
+      crashed.length ? modelOverrideHint(run.config.modelOverride) : undefined
     )
   }
 
@@ -109,17 +110,20 @@ function restPassLabel(run, runAllReviewers) {
   return run.config.resume ? 'resumed' : 'initial'
 }
 
-function repeatedCrashAction(crashedReviewers, ceiling) {
+function repeatedCrashAction(crashedReviewers, modelOverride) {
   if (!crashedReviewers.length) return undefined
   return (
     `${crashedReviewers.join(', ')} crashed on every attempt for several rounds — a repeated crash is usually ` +
     `a broken reviewer spec, not a transient failure. Inspect or remove ` +
     `${crashedReviewers.length > 1 ? 'those reviewers' : 'that reviewer'} from the review kind before resuming; ` +
     `a blind resume hits the same wall.` +
-    (Models.choices().includes(ceiling)
-      ? ''
-      : ` Every agent ran on \`--model ${ceiling}\`, which is not a known tier — check that model name first.`)
+    (modelOverride ? ` ${modelOverrideHint(modelOverride)}` : '')
   )
+}
+
+function modelOverrideHint(modelOverride) {
+  if (!modelOverride) return undefined
+  return `Every agent ran on \`--model ${modelOverride}\`, which is not a known tier — check that model name first.`
 }
 
 function logCrashOnlyRound(run, crashedReviewers) {

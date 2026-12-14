@@ -1,11 +1,12 @@
 const Groups = {
   forItems(run, items) {
-    const { ceiling, batchMode, batching } = run.config
+    const { ceiling, modelOverride, batchMode, batching } = run.config
+    const modelOf = (item) => modelOverride || Models.underCeiling(item.model, ceiling)
     if (!items.length) return []
-    if (!batchMode) return items.map((item) => ({ model: Models.underCeiling(item.model, ceiling), items: [item] }))
+    if (!batchMode) return items.map((item) => ({ model: modelOf(item), items: [item] }))
     const buckets = new Map()
     for (const item of items) {
-      const tier = Models.underCeiling(item.model, ceiling)
+      const tier = modelOf(item)
       if (!buckets.has(tier)) buckets.set(tier, [])
       buckets.get(tier).push(item)
     }

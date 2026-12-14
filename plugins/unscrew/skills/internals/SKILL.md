@@ -105,9 +105,9 @@ user saying so** — if a change seems to require it, say so and ask rather than
   `Date.now()` / `Math.random()` / `new Date()` throw.
 - **`MODEL_RANK` (models.js) is the whole vocabulary of a reviewer's `model:` (`haiku` / `sonnet` /
   `opus` / `fable`); any other value refuses.** `--model` is not held to it: a name off the list
-  replaces the model of every agent the workflow starts (`Models.pinned`), the relay and the judge
-  included. The `claude -p` researcher a reviewer may delegate to is not one of those and keeps
-  `haiku`.
+  becomes `config.modelOverride` (launch-args.js) and replaces the model of every agent the workflow
+  starts, the relay and the judge included; a tier in the wrong case or with spaces refuses. The
+  `claude -p` researcher a reviewer may delegate to is not one of those and keeps `haiku`.
 - **A reviewer's own applicability call is trusted.** Whatever it returns is honoured as-is — a
   `not-applicable` verdict is counted clean/approved.
 - **An agent's schema exposes EXACTLY the fields we want back — never a superset gated by prose.**

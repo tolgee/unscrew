@@ -9,12 +9,11 @@ const Models = {
     return Object.keys(MODEL_RANK)
   },
 
-  pinned(model, ceiling) {
-    return Object.hasOwn(MODEL_RANK, ceiling) ? model : ceiling
+  isTier(name) {
+    return Object.hasOwn(MODEL_RANK, name)
   },
 
   underCeiling(reviewerModel, ceiling) {
-    if (!Object.hasOwn(MODEL_RANK, ceiling)) return ceiling
     const targetRank = MODEL_RANK[reviewerModel]
     const ceilingRank = MODEL_RANK[ceiling]
     return RANK_MODEL[Math.min(targetRank, ceilingRank)]
