@@ -698,42 +698,44 @@ def each_plugin_root_flag_is_a_plugin_entry_named_by_its_manifest_or_directory()
         assert summary["masked"] == ["B"], summary
 
 
+def registered_launch(tmp, roots):
+    env = {**os.environ, "UNSCREW_PLUGIN_ROOTS": ":".join(roots)}
+    p = bare_launch(tmp, ["--work-dir", tmp, "--no-user-root"], env=env)
+    assert p.returncode == 0, p.stderr
+    return plugin_entries(p.stdout)
+
+
 def registered_roots_come_from_the_environment_sorted_by_plugin_name():
     with tempfile.TemporaryDirectory() as tmp:
         one, two = two_plugin_roots(tmp)
-        env = {**os.environ, "UNSCREW_PLUGIN_ROOTS": f"{one}:{two}"}
-        p = subprocess.run(
-            [sys.executable, SCRIPT, "launch", "--goal", "g", "--target", "t", "--work-dir", tmp, "--no-user-root"],
-            **CAPTURE,
-            env=env,
-        )
-        assert p.returncode == 0, p.stderr
-        assert plugin_entries(p.stdout) == [("two-dir", two), ("zeta", one)], p.stdout
+        assert registered_launch(tmp, [one, two]) == [("two-dir", two), ("zeta", one)]
 
 
-def duplicate_registered_roots_are_deduped():
+def of_two_registered_copies_of_one_plugin_the_last_listed_is_its_root():
     with tempfile.TemporaryDirectory() as tmp:
-        one, _ = two_plugin_roots(tmp)
-        env = {**os.environ, "UNSCREW_PLUGIN_ROOTS": f"{one}:{one}"}
-        p = subprocess.run(
-            [sys.executable, SCRIPT, "launch", "--goal", "g", "--target", "t", "--work-dir", tmp, "--no-user-root"],
-            **CAPTURE,
-            env=env,
-        )
-        assert p.returncode == 0, p.stderr
-        assert plugin_entries(p.stdout) == [("zeta", one)], p.stdout
+        old, new = os.path.join(tmp, "v1"), os.path.join(tmp, "v2")
+        for root in (old, new):
+            write(f"{root}/.claude-plugin/plugin.json", json.dumps({"name": "zeta"}))
+            write(f"{root}/reviewers/A.md", "# A")
+        assert registered_launch(tmp, [old, new]) == [("zeta", new)]
+        assert registered_launch(tmp, [new, old]) == [("zeta", old)]
+        assert registered_launch(tmp, [new, old, new]) == [("zeta", new)]
+        assert registered_launch(tmp, [old, new, old, old]) == [("zeta", old)]
+
+
+def registered_plugins_of_different_names_all_stay_roots():
+    with tempfile.TemporaryDirectory() as tmp:
+        one, two = two_plugin_roots(tmp)
+        newer_one = os.path.join(tmp, "one-v2")
+        write(f"{newer_one}/.claude-plugin/plugin.json", json.dumps({"name": "zeta"}))
+        assert registered_launch(tmp, [one, two, newer_one, two]) == [("two-dir", two), ("zeta", newer_one)]
 
 
 def a_plugin_root_flag_overrides_the_registered_roots():
     with tempfile.TemporaryDirectory() as tmp:
         one, two = two_plugin_roots(tmp)
         env = {**os.environ, "UNSCREW_PLUGIN_ROOTS": one}
-        p = subprocess.run(
-            [sys.executable, SCRIPT, "launch", "--goal", "g", "--target", "t", "--plugin-root", two]
-            + ["--work-dir", tmp, "--no-user-root"],
-            **CAPTURE,
-            env=env,
-        )
+        p = bare_launch(tmp, ["--plugin-root", two, "--work-dir", tmp, "--no-user-root"], env=env)
         assert p.returncode == 0, p.stderr
         assert plugin_entries(p.stdout) == [("two-dir", two)], p.stdout
 
@@ -1018,7 +1020,8 @@ def main():
     the_agent_resuming_takes_over_the_pings_from_the_one_that_launched()
     each_plugin_root_flag_is_a_plugin_entry_named_by_its_manifest_or_directory()
     registered_roots_come_from_the_environment_sorted_by_plugin_name()
-    duplicate_registered_roots_are_deduped()
+    of_two_registered_copies_of_one_plugin_the_last_listed_is_its_root()
+    registered_plugins_of_different_names_all_stay_roots()
     a_plugin_root_flag_overrides_the_registered_roots()
     with_no_plugin_root_a_project_only_kind_still_launches()
     an_empty_goal_reaches_reviewers_as_no_goal_at_all()
