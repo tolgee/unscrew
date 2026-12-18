@@ -53,7 +53,14 @@ line, work out:
 - Untrusted text rendered as markup or script: raw HTML insertion, unescaped template output, a URL
   with a scheme the code does not restrict.
 - Deserialising or parsing untrusted data with a parser that can do more than parse: object
-  deserialisation, XML with external entities, YAML that builds objects.
+  deserialisation, XML with external entities, YAML that builds objects, a configuration file parser
+  that follows include directives.
+- Untrusted text handed to a library that expands expressions or resolves lookups in it: `${...}`
+  lookups in configuration parsers and string substitutors, lookups in log messages or logging
+  patterns, and code that evaluates untrusted text in an expression language. Depending on the
+  library and its version, this reads environment variables, system properties or local files, makes
+  outbound requests, or runs code. The code usually looks harmless (a default constructor and a
+  plain getter, or an ordinary log call), so check what the library does with the value by default.
 - A regular expression that an attacker's input can make run for minutes.
 - Untrusted text that reaches a language model which can call tools or see data the author of that
   text may not see.
