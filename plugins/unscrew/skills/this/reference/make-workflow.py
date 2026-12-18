@@ -293,9 +293,9 @@ def plugin_roots(opts):
     if opts.plugin_root:
         return [pair_with_plugin_name(plugin_dir(raw)) for raw in opts.plugin_root]
     registered = os.environ.get("UNSCREW_PLUGIN_ROOTS", "").split(":")
-    # A plugin's hook appends its root again on every reload and update; the last one is the loaded copy.
-    latest = dict(pair_with_plugin_name(absolute_root(raw, "UNSCREW_PLUGIN_ROOTS")) for raw in registered if raw)
-    return sorted(latest.items())
+    # A plugin's SessionStart hook appends its root each time it runs, so roots of older copies stay in the list.
+    last_root_by_name = dict(pair_with_plugin_name(absolute_root(raw, "UNSCREW_PLUGIN_ROOTS")) for raw in registered if raw)
+    return sorted(last_root_by_name.items())
 
 
 def plugin_dir(raw):

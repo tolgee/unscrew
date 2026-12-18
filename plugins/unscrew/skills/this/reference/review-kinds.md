@@ -10,11 +10,11 @@ adding one needs no change to the workflow.
 Each config root may hold `review-kinds/<slug>.json`, `reviewers/<slug>.md` and
 `rules/<slug>.reviewable.md`. Roots are read lowest precedence first: every reviewer plugin, then
 the user's `~/.claude`, then the repo's `.claude`. A reviewer plugin's SessionStart hook adds its
-root to `$UNSCREW_PLUGIN_ROOTS`, again on every reload and update. Roots there with the same plugin
-name (from `.claude-plugin/plugin.json`, else the directory name) are copies of one plugin, and only
-the one listed last is read. `--plugin-root`, repeatable, replaces that list and reads every root it
-names. A `--plugin-root` that does not exist is refused; any other root that does not exist is
-skipped.
+root to `$UNSCREW_PLUGIN_ROOTS` each time it runs, and one session can run it more than once, so
+roots of older versions stay in the list. Roots there with the same plugin name (from
+`.claude-plugin/plugin.json`, else the directory name) are copies of one plugin, and only the one
+listed last is read. `--plugin-root`, repeatable, replaces that list and reads every root it names.
+A `--plugin-root` that does not exist is refused; any other root that does not exist is skipped.
 
 Kinds **merge** across roots: their reviewer lists are **unioned**, and each prose field is taken
 from the last root that sets it. Two plugins setting the same prose field of one kind refuse the
