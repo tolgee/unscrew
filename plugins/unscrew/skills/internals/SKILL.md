@@ -97,6 +97,9 @@ user saying so** — if a change seems to require it, say so and ask rather than
   misbehaviour that does not occur, and each cost real complexity. The runaway case is stopped by
   the caller, which is present every round; see the no-maximum-rounds entry.
 - **Reviewers defined at plugin level are generic.** They don't mention anything project specific.
+- **The agent chooses the reviewers, not the human.** It picks the kind, reviewers and categories by
+  following the `unscrew:this` skill. The READMEs are for humans, so they never tell the reader to
+  choose. Instructions for choosing belong in the skill.
 - **The `unscrew` plugin ships no reviewers, kinds or categories.** Reviewer plugins do. Whoever
   does not want a reviewer ignores it for a run (`--ignore`), masks it for good (an empty spec with
   the same slug), or disables its plugin.

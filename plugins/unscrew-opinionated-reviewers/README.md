@@ -58,8 +58,7 @@ stay simple, so its reviewers do not ask for hardening against cases nobody has 
 | `test-advocate`                | Test coverage and test quality                                                                             | `code`, `plan`      |
 
 A reviewer with no category runs only when a kind lists it or you ask for it by name, for example
-"review the dependency bump, and include the licensing reviewer". No kind here lists
-`frontend` either: ask for it when the work changes UI, or add it to a kind of your own.
+"review the dependency bump, and include the licensing reviewer".
 
 To leave a reviewer out of one review, say so when you start it. To replace one for good, add a file
 with the same name to your own `.claude/reviewers/`; an empty file turns it off.
