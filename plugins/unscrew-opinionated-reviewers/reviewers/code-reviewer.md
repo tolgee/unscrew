@@ -32,6 +32,12 @@ Reading the added lines from top to bottom finds only some of them. Make these p
 - **The whole touched function.** Read the function around every change, not only the changed
   lines. A bug in a line the work did not change is yours to report: say that it predates the work.
   Withhold approval for it only when the work makes it reachable or worse, or builds on it.
+- **Every way in.** When the work adds a guard, a lock, a check or a normalisation, list every path
+  that reaches the thing it protects, such as a scheduled job, a bulk variant, a second endpoint or
+  an id nested in the request body. Check that each one goes through it.
+- **State that outlives its reason.** For data the work shows or submits, ask what the user gets
+  while it is loading, after it failed, and when the condition that allowed fetching it no longer
+  holds but an earlier result is still kept.
 - **Pitfalls of the language and framework.** Check the changed lines against the classic traps of
   what the work is written in. Examples: a missing `await`, a falsy zero, loose equality or a loop
   variable captured by a closure in JavaScript; a mutable default argument in Python; a write to a
