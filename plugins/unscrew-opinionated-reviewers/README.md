@@ -34,6 +34,7 @@ stay simple, so its reviewers do not ask for hardening against cases nobody has 
 
 | Reviewer                       | Looks at                                                                                                   | Categories          |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------- |
+| `accessibility`                | Interactive UI: whatever a mouse can do or reveal also works with a keyboard and has a name                | `frontend`          |
 | `agent-file-reviewer`          | Correctness, unambiguity and reachability of files written for an agent to act on                          | `agentic`           |
 | `architecture-devils-advocate` | The design decisions themselves, not the code; pushes for the refactor when the shape is wrong             | `hardening`, `plan` |
 | `architecture-guardian`        | Consistency with how the codebase is already built: duplication, broken patterns, inconsistent APIs        | `code`, `plan`      |

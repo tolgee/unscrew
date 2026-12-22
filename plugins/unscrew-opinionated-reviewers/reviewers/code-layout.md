@@ -89,8 +89,10 @@ A file reads from the top down: a function appears _before_ the lower-level func
 reader descends through the file like prose — high-level intent first, details below — without
 scrolling up to find a definition.
 
-- Within a file, are callers placed above the functions they call? Flag a private helper defined
-  above its only caller, or a low-level routine sitting above the high-level function that uses it.
+- Within a file, are callers placed above the functions they call? For every function the work adds,
+  moves, or gives a new caller, list its callers in the same file. It belongs below **all** of them.
+- Test files and fixtures follow the same order: the tests first, the helpers they call below them.
+  Setup and teardown hooks may stay on top.
 - Is the primary function of the file — the entry point, the thing a reader opens the file to
   understand — at the top? Flag a primary function placed last with its private helpers stacked
   above it.
@@ -101,5 +103,7 @@ subcomponents it composes, where the codebase already orders its component files
 exception is for component files only: a logic module that sits next to them (a parser, a builder, a
 state machine, a hook) still puts its primary function first.
 
-Judge against how this codebase already orders its code. Cite the specific function and the
-definition it should sit above (or below, for a component file) in each finding.
+Properties, constants and constructors stay where the language's convention puts them; the rule is
+about functions. Report a broken order as a finding even when it is small, and approve if nothing
+else is wrong. Cite the specific function and the definition it should sit above (or below, for a
+component file) in each finding.
