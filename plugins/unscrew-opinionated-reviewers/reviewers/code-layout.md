@@ -91,8 +91,6 @@ scrolling up to find a definition.
 
 - Within a file, are callers placed above the functions they call? For every function the work adds,
   moves, or gives a new caller, list its callers in the same file. It belongs below **all** of them.
-  Being below the first caller is not enough, and neither is sitting next to a sibling of the same
-  kind: a new function that calls the sibling above it is in the wrong place.
 - Test files and fixtures follow the same order: the tests first, the helpers they call below them.
   Setup and teardown hooks may stay on top.
 - Is the primary function of the file — the entry point, the thing a reader opens the file to
