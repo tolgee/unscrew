@@ -34,6 +34,7 @@ stay simple, so its reviewers do not ask for hardening against cases nobody has 
 
 | Reviewer                       | Looks at                                                                                                   | Categories          |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------- | ------------------- |
+| `accessibility`                | Interactive UI: whatever a mouse can do or reveal also works with a keyboard and has a name                | `frontend`          |
 | `agent-file-reviewer`          | Correctness, unambiguity and reachability of files written for an agent to act on                          | `agentic`           |
 | `architecture-devils-advocate` | The design decisions themselves, not the code; pushes for the refactor when the shape is wrong             | `hardening`, `plan` |
 | `architecture-guardian`        | Consistency with how the codebase is already built: duplication, broken patterns, inconsistent APIs        | `code`, `plan`      |
@@ -57,7 +58,8 @@ stay simple, so its reviewers do not ask for hardening against cases nobody has 
 | `test-advocate`                | Test coverage and test quality                                                                             | `code`, `plan`      |
 
 A reviewer with no category runs only when a kind lists it or you ask for it by name, for example
-"review the dependency bump, and include the licensing reviewer".
+"review the dependency bump, and include the licensing reviewer". No kind here lists
+`frontend` either: ask for it when the work changes UI, or add it to a kind of your own.
 
 To leave a reviewer out of one review, say so when you start it. To replace one for good, add a file
 with the same name to your own `.claude/reviewers/`; an empty file turns it off.
